@@ -1,0 +1,256 @@
+```html
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulasi Tes IELTS Interaktif (Academic)</title>
+    <!-- Menggunakan Tailwind CSS untuk tata letak yang rapi, modern, dan responsif -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter untuk keterbacaan optimal -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Merriweather', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Animasi halus untuk transisi tab dan elemen interaktif */
+        .fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Custom scrollbar untuk panel bacaan */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- Header / Top Bar Sticky mirip Google Form / Ujian Online Resmi -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="bg-rose-600 text-white font-bold px-2.5 py-1 rounded-lg tracking-wider text-sm sm:text-base shadow-sm">
+                    IELTS
+                </div>
+                <div>
+                    <h1 class="font-bold text-slate-900 text-sm sm:text-lg leading-tight">Academic Practice Test</h1>
+                    <p class="text-xs text-slate-500 hidden sm:block">Simulasi Terpadu: Listening, Reading & Writing</p>
+                </div>
+            </div>
+
+            <!-- Timer & Progress -->
+            <div class="flex items-center gap-3 sm:gap-5">
+                <div id="timer-box" class="flex items-center gap-2 bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-xl">
+                    <svg class="w-4 h-4 text-rose-600 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <span id="timer-display" class="font-mono font-bold text-slate-800 text-sm sm:text-base">30:00</span>
+                </div>
+
+                <button id="btn-submit-top" onclick="openConfirmModal()" class="bg-indigo-600 hover:bg-indigo-700 active:scale-95 transition text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl shadow-sm cursor-pointer">
+                    Submit Tes
+                </button>
+            </div>
+        </div>
+
+        <!-- Navigasi Bagian Tes (Tabs) -->
+        <div class="bg-slate-50 border-t border-slate-200">
+            <div class="max-w-5xl mx-auto px-4 sm:px-6 flex overflow-x-auto no-scrollbar">
+                <button onclick="switchTab('listening')" id="tab-listening" class="tab-btn active-tab flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 border-indigo-600 text-indigo-600 whitespace-nowrap cursor-pointer">
+                    <span>1. Listening</span>
+                    <span id="badge-listening" class="text-xs bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-full">0/4</span>
+                </button>
+                <button onclick="switchTab('reading')" id="tab-reading" class="tab-btn flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap cursor-pointer">
+                    <span>2. Reading</span>
+                    <span id="badge-reading" class="text-xs bg-slate-200 text-slate-700 px-2 py-0.5 rounded-full">0/6</span>
+                </button>
+                <button onclick="switchTab('writing')" id="tab-writing" class="tab-btn flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap cursor-pointer">
+                    <span>3. Writing Task 2</span>
+                    <span id="badge-writing" class="text-xs bg-slate-200 text-slate-700 px-2 py-0.5 rounded-full">0 kata</span>
+                </button>
+                <button onclick="switchTab('result')" id="tab-result" class="tab-btn hidden flex items-center gap-2 px-4 py-3 text-sm font-bold border-b-2 border-transparent text-emerald-600 whitespace-nowrap cursor-pointer">
+                    <span>Hasil & Pembahasan</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Kontainer Utama -->
+    <main class="flex-grow max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+        <!-- Banner Info Awal (Gaya Google Form Card Header) -->
+        <div id="form-banner" class="bg-white rounded-2xl border-t-8 border-indigo-600 shadow-sm p-5 sm:p-6 mb-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-900">IELTS Mini-Mock Test (Academic Module)</h2>
+                    <p class="text-sm text-slate-600 mt-1">Kerjakan ketiga bagian di bawah ini sebelum waktu habis. Gunakan tombol navigasi tab di atas untuk berpindah antar bagian.</p>
+                </div>
+                <div class="w-full sm:w-64">
+                    <label for="candidate-name" class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Nama Peserta</label>
+                    <input type="text" id="candidate-name" placeholder="Masukkan nama Anda..." class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition">
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- BAGIAN 1: LISTENING                                       -->
+        <!-- ========================================================= -->
+        <section id="section-listening" class="test-section fade-in space-y-6">
+            <!-- Audio Player Simulasi (Web Speech API TTS + Kontrol) -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4 mb-4">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-md">Section 1 • University Accommodation</span>
+                        <h3 class="text-lg font-bold text-slate-900 mt-2">Audio Rekaman Percakapan</h3>
+                        <p class="text-xs sm:text-sm text-slate-500">Klik tombol Putar Audio untuk mendengarkan percakapan antara mahasiswa dan staf asrama universitas.</p>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button id="btn-play-audio" onclick="toggleAudio()" class="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm px-4 py-2.5 rounded-xl shadow-sm transition cursor-pointer">
+                            <svg id="icon-play" class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"></path></svg>
+                            <span id="audio-btn-text">Putar Audio</span>
+                        </button>
+                        <button onclick="stopAudio()" class="p-2.5 text-slate-600 hover:text-rose-600 bg-slate-100 hover:bg-rose-50 rounded-xl transition cursor-pointer" title="Hentikan Audio">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8 7a1 1 0 00-1 1v4a1 1 0 001 1h4a1 1 0 001-1V8a1 1 0 00-1-1H8z" clip-rule="evenodd"></path></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Status Audio & Opsi Transkrip (Jika browser tidak mendukung TTS) -->
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 bg-slate-50 px-4 py-2.5 rounded-xl">
+                    <div class="flex items-center gap-2">
+                        <span id="audio-status-dot" class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
+                        <span id="audio-status-text">Siap diputar (Suara Bahasa Inggris)</span>
+                    </div>
+                    <button type="button" onclick="toggleTranscriptHint()" class="text-indigo-600 hover:underline font-medium cursor-pointer">
+                        Audio bermasalah? Lihat Catatan Teks
+                    </button>
+                </div>
+
+                <div id="transcript-box" class="hidden mt-3 p-4 bg-amber-50 border border-amber-200 rounded-xl text-xs sm:text-sm text-amber-900 leading-relaxed">
+                    <p class="font-semibold mb-1">Transkrip Simulasi (Gunakan hanya jika speaker/TTS perangkat tidak aktif):</p>
+                    <p class="italic">"Officer: Good morning, Student Housing Office. How can I help you? Student: Hi, I'm a postgraduate student looking for a single studio room starting this September. Officer: Let's see. Oakwood Residence is fully booked, but we have rooms available at Maple Court. It costs £165 per week, which includes electricity and Wi-Fi, though meals are not included. Student: That sounds reasonable. How far is it from the main library? Officer: It's about a 12-minute walk, or 5 minutes by bicycle. To reserve it, you'll need to pay a refundable deposit of £250 before Friday."</p>
+                </div>
+            </div>
+
+            <!-- Daftar Soal Listening (Dibuat dinamis via JS agar rapi) -->
+            <div id="listening-questions-container" class="space-y-4"></div>
+
+            <!-- Tombol Navigasi Bawah -->
+            <div class="flex justify-end pt-2">
+                <button onclick="switchTab('reading')" class="flex items-center gap-2 bg-slate-800 hover:bg-slate-900 text-white font-semibold text-sm px-5 py-3 rounded-xl shadow-sm transition cursor-pointer">
+                    <span>Lanjut ke Bagian 2: Reading</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- BAGIAN 2: READING                                         -->
+        <!-- ========================================================= -->
+        <section id="section-reading" class="test-section hidden fade-in">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                
+                <!-- Kolom Kiri: Teks Bacaan Akademik (Sticky di Desktop) -->
+                <article class="lg:col-span-6 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 lg:sticky lg:top-32 lg:max-h-[calc(100vh-9.5rem)] lg:overflow-y-auto">
+                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md">Academic Reading Passage</span>
+                    <h3 class="text-xl font-bold text-slate-900 mt-3 mb-4 font-serif">The Rise of Urban Vertical Farming</h3>
+                    
+                    <div class="space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed font-serif">
+                        <p>
+                            As the global population is projected to reach nearly 10 billion by 2050, traditional agriculture faces unprecedented pressure. Arable land is shrinking due to urban expansion and soil degradation, while unpredictable weather patterns caused by climate change frequently disrupt crop yields. In response to these challenges, agricultural scientists and urban planners have increasingly turned their attention to vertical farming—the practice of growing crops in vertically stacked layers, often inside controlled-environment skyscrapers or repurposed warehouses.
+                        </p>
+                        <p>
+                            Unlike conventional farming, which relies heavily on seasonal sunlight and vast expanses of soil, vertical farms utilize soilless cultivation techniques such as hydroponics, aeroponics, and aquaponics. In hydroponic systems, plant roots are submerged in nutrient-rich water solutions, eliminating the need for topsoil entirely. Furthermore, advanced Light Emitting Diode (LED) arrays are tailored to emit specific wavelengths of light that maximize photosynthesis, allowing crops like leafy greens, herbs, and strawberries to be harvested year-round regardless of external weather conditions.
+                        </p>
+                        <p>
+                            One of the most compelling environmental advantages of vertical farming is its remarkable water efficiency. Closed-loop irrigation systems capture and recycle water transpired by plants, reducing water consumption by up to 95 percent compared to traditional open-field agriculture. Additionally, because these facilities are situated within or close to major metropolitan areas, the distance food travels from farm to consumer—known as "food miles"—is drastically shortened. This proximity not only lowers transportation-related carbon emissions but also preserves the nutritional value and freshness of perishable produce.
+                        </p>
+                        <p>
+                            Despite its ecological promise, vertical farming is not without significant hurdles. The initial capital expenditure required to construct automated facilities and install specialized lighting is substantial. More critically, the high energy demand needed to power artificial lighting and climate control systems remains a major operational expense. Critics argue that unless vertical farms are powered by renewable energy sources, their overall carbon footprint could rival that of conventional farming. Consequently, while vertical agriculture is unlikely to replace broad-acre staple crops like wheat or corn in the near future, it is rapidly establishing itself as a vital supplement for urban food security.
+                        </p>
+                    </div>
+                </article>
+
+                <!-- Kolom Kanan: Soal Reading -->
+                <div class="lg:col-span-6 space-y-4">
+                    <div id="reading-questions-container" class="space-y-4"></div>
+
+                    <!-- Tombol Navigasi Bawah -->
+                    <div class="flex items-center justify-between pt-2">
+                        <button onclick="switchTab('listening')" class="flex items-center gap-2 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold text-sm px-4 py-3 rounded-xl transition cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                            <span>Listening</span>
+                        </button>
+                        <button onclick="switchTab('writing')" class="flex items-center gap-2 bg-slate-800 hover:bg-slate-900 text-white font-semibold text-sm px-5 py-3 rounded-xl shadow-sm transition cursor-pointer">
+                            <span>Lanjut ke Bagian 3: Writing</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- BAGIAN 3: WRITING TASK 2                                  -->
+        <!-- ========================================================= -->
+        <section id="section-writing" class="test-section hidden fade-in space-y-6">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+                <span class="text-xs font-bold uppercase tracking-wider text-purple-700 bg-purple-50 px-2.5 py-1 rounded-md">Academic Writing Task 2</span>
+                <h3 class="text-lg sm:text-xl font-bold text-slate-900 mt-3 mb-3">Instruksi Penulisan Esai</h3>
+                
+                <div class="bg-slate-50 border-l-4 border-purple-600 p-4 rounded-r-xl text-sm sm:text-base text-slate-800 leading-relaxed mb-4">
+                    <p class="font-medium">
+                        In many cities around the world, vertical farming and urban agriculture are being promoted as solutions to future food shortages. However, some people believe that governments should invest more in supporting traditional rural farmers instead.
+                    </p>
+                    <p class="mt-3 font-semibold">
+                        Discuss both these views and give your own opinion.
+                    </p>
+                </div>
+
+                <ul class="text-xs sm:text-sm text-slate-600 space-y-1 mb-5 list-disc list-inside">
+                    <li>Berikan alasan untuk jawaban Anda dan sertakan contoh yang relevan dari pengetahuan atau pengalaman Anda.</li>
+                    <li>Target minimal untuk simulasi penuh adalah <strong>250 kata</strong> (untuk latihan cepat ini, minimal 50 kata akan mendapat poin kelengkapan).</li>
+                </ul>
+
+                <!-- Textarea Jawaban Esai -->
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <label for="writing-textarea" class="text-sm font-semibold text-slate-700">Lembar Jawaban Esai Anda:</label>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs text-slate-500">Jumlah Kata:</span>
+                            <span id="word-count-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-200 text-slate-700">0 kata</span>
+                        </div>
+                    </div>
+                    <textarea id="writing-textarea" rows="12" oninput="updateWordCount()" placeholder="Mulai ketik esai bahasa Inggris Anda di sini (Introduction, Body Paragraph 1, Body Paragraph 2, Conclusion)..." class="w-full p-4 text-sm sm:text-base text-slate-800 bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition leading-relaxed"></textarea>
+                </div>
+            </div>
+
+            <!-- Tombol Navigasi & Submit Akhir -->
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
+                <button onclick="switchTab('reading')" class="w-full sm:w-auto flex items-center justif
